@@ -7,6 +7,7 @@ import * as gitService from '../services/git.service'
 import * as imageService from '../services/image.service'
 import * as projectService from '../services/project.service'
 import { errorMessage } from '../services/service-error'
+import { notifyRendererMcpMutation } from './gui-sync'
 
 const pathArg = z.string().min(1)
 const imagePairSchema = z.object({
@@ -52,6 +53,22 @@ const defaultProjectName = (projectPath: string): string => {
   return projectPath.split(/[\\/]/).filter(Boolean).at(-1) ?? projectPath
 }
 
+const pathRewritesFromPairs = (
+  input: { newPath: string }[],
+  result: { newPath: string }[]
+): Record<string, string> | undefined => {
+  const pathRewrites: Record<string, string> = {}
+
+  input.forEach((pair, index) => {
+    const nextPath = result[index]?.newPath
+    if (nextPath && nextPath !== pair.newPath) {
+      pathRewrites[pair.newPath] = nextPath
+    }
+  })
+
+  return Object.keys(pathRewrites).length > 0 ? pathRewrites : undefined
+}
+
 /**
  * Register MCP tools on the in-app server.
  *
@@ -93,6 +110,7 @@ export const registerTools = (server: McpServer): void => {
         }
 
         await projectService.addNewProject(project)
+        notifyRendererMcpMutation({ kind: 'projects' })
         return { project: await requireProject(projectPath) }
       })
   )
@@ -123,6 +141,7 @@ export const registerTools = (server: McpServer): void => {
         }
 
         await projectService.updateProject(project)
+        notifyRendererMcpMutation({ kind: 'projects' })
         return { project: await requireProject(projectPath) }
       })
   )
@@ -142,6 +161,7 @@ export const registerTools = (server: McpServer): void => {
       runTool(async () => {
         const project = await requireProject(projectPath)
         await projectService.deleteProject(project)
+        notifyRendererMcpMutation({ kind: 'projects' })
         return { deleted: true, path: projectPath }
       })
   )
@@ -213,6 +233,7 @@ export const registerTools = (server: McpServer): void => {
     async ({ configFilePath, companyCode }) =>
       runTool(async () => {
         await projectService.switchCompanyConfig(configFilePath, companyCode)
+        notifyRendererMcpMutation({ kind: 'company-config' })
         return { switched: true, configFilePath, companyCode }
       })
   )
@@ -284,9 +305,14 @@ export const registerTools = (server: McpServer): void => {
       }
     },
     async ({ imagePairs }) =>
-      runTool(async () => ({
-        imagePairs: await imageService.fixImageFileNames(imagePairs)
-      }))
+      runTool(async () => {
+        const result = await imageService.fixImageFileNames(imagePairs)
+        notifyRendererMcpMutation({
+          kind: 'image-files',
+          pathRewrites: pathRewritesFromPairs(imagePairs, result)
+        })
+        return { imagePairs: result }
+      })
   )
 
   server.registerTool(
@@ -299,9 +325,11 @@ export const registerTools = (server: McpServer): void => {
       }
     },
     async ({ imagePairs }) =>
-      runTool(async () => ({
-        imagePairs: await imageService.compressImages(imagePairs)
-      }))
+      runTool(async () => {
+        const result = await imageService.compressImages(imagePairs)
+        notifyRendererMcpMutation({ kind: 'image-files' })
+        return { imagePairs: result }
+      })
   )
 
   server.registerTool(
@@ -314,9 +342,14 @@ export const registerTools = (server: McpServer): void => {
       }
     },
     async ({ imagePairs }) =>
-      runTool(async () => ({
-        imagePairs: await imageService.convertImages(imagePairs)
-      }))
+      runTool(async () => {
+        const result = await imageService.convertImages(imagePairs)
+        notifyRendererMcpMutation({
+          kind: 'image-files',
+          pathRewrites: pathRewritesFromPairs(imagePairs, result)
+        })
+        return { imagePairs: result }
+      })
   )
 
   server.registerTool(
@@ -330,9 +363,11 @@ export const registerTools = (server: McpServer): void => {
       annotations: { destructiveHint: true }
     },
     async ({ imagePairs }) =>
-      runTool(async () => ({
-        imagePairs: await imageService.replaceImages(imagePairs)
-      }))
+      runTool(async () => {
+        const result = await imageService.replaceImages(imagePairs)
+        notifyRendererMcpMutation({ kind: 'git' })
+        return { imagePairs: result }
+      })
   )
 
   server.registerTool(

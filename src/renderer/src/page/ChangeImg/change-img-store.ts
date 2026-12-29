@@ -9,6 +9,7 @@ interface ChangeImgStore {
     selectProject: (project: ProjectInfo | null) => void
     selectCompanyFolder: (folder: CompanyFolder | null) => void
     setNewImagePaths: (paths: string[]) => void
+    remapNewImagePaths: (pathRewrites: Record<string, string>) => void
   }
 }
 
@@ -19,7 +20,11 @@ const useChangeImgStore = create<ChangeImgStore>()((set) => ({
   actions: {
     selectProject: (project) => set({ project, selectedCompanyFolder: null }),
     selectCompanyFolder: (selectedCompanyFolder) => set({ selectedCompanyFolder }),
-    setNewImagePaths: (newImagePaths) => set({ newImagePaths })
+    setNewImagePaths: (newImagePaths) => set({ newImagePaths }),
+    remapNewImagePaths: (pathRewrites) =>
+      set((state) => ({
+        newImagePaths: state.newImagePaths.map((path) => pathRewrites[path] ?? path)
+      }))
   }
 }))
 
