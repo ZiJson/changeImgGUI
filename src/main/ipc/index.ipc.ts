@@ -1,13 +1,9 @@
 import { shell } from 'electron'
 import { handle } from '../ipc-handler'
-import {
-  getWindowOpacity,
-  revealInFileExplorer,
-  selectDirectory,
-  selectFile,
-  selectImages,
-  setWindowOpacity
-} from '../services/setting.service'
+import { selectDirectory, selectFile, selectImageFiles } from '../gui/dialog'
+import { revealInFileExplorer } from '../gui/explorer'
+import { copyImagesToTemp } from '../services/image.service'
+import { getWindowOpacity, setWindowOpacity } from '../services/setting.service'
 import { mainWindowRef } from '..'
 import { registerProjectIpc } from './project.ipc'
 import { registerImageIpc } from './image.ipc'
@@ -20,7 +16,11 @@ const registerIndexIpc = (): void => {
     return await selectDirectory(defaultPath)
   })
   handle(IndexChannel.selectImages, async (_, defaultPath) => {
-    return await selectImages(defaultPath)
+    const selectedPaths = await selectImageFiles(defaultPath)
+
+    if (!selectedPaths) return null
+
+    return await copyImagesToTemp(selectedPaths)
   })
   handle(IndexChannel.selectFile, async (_, defaultPath) => {
     return await selectFile(defaultPath)
