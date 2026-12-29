@@ -3,8 +3,11 @@ import { AppSidebar } from './AppSidebar'
 import { SiteHeader } from './SiteHeader'
 import TerminalComponent from './Terminal'
 import { cn } from 'cn'
+import { useLocation } from 'react-router'
 
 export default function Layout({ children }: { children: React.ReactNode }) {
+  const location = useLocation()
+
   return (
     <SidebarProvider
       className="size-full"
@@ -17,8 +20,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <AppSidebar />
       <SidebarInset className="size-full overflow-hidden">
         <SiteHeader />
-        <div className="flex-1 overflow-auto p-4">{children}</div>
-        <div className={cn('h-fit shrink-0 border transition-all duration-300')}>
+        <div key={location.pathname} className="page-enter flex-1 overflow-auto p-4">
+          {children}
+        </div>
+        <div className={cn('app-glass h-fit shrink-0 border-t transition-[height] duration-300')}>
           <TerminalComponent />
         </div>
       </SidebarInset>

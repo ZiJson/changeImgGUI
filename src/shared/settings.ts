@@ -1,7 +1,12 @@
 export interface AppSettings {
   projects: ProjectInfo[]
   terminal: TerminalConfig
+  opacity: number
 }
+
+export const MIN_WINDOW_OPACITY = 0.45
+export const MAX_WINDOW_OPACITY = 1
+export const DEFAULT_WINDOW_OPACITY = 0.78
 
 export type ProjectInfo = {
   name: string

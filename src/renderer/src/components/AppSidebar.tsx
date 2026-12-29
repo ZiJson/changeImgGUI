@@ -24,7 +24,7 @@ export function AppSidebar() {
   const { toggleOpen } = useTerminalActions()
   return (
     <Sidebar variant="inset" collapsible="icon">
-      <SidebarHeader />
+      <SidebarHeader className="app-drag" />
       <SidebarContent>
         <NavMain items={data.navMain.filter((item) => !!item.title)} />
       </SidebarContent>

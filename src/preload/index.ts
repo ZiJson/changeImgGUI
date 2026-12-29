@@ -49,6 +49,12 @@ const api = {
   openExternal: (url: string): Promise<void> => invoke(IndexChannel.openExternal, url),
   revealInFileExplorer: (path: string, mode: RevealMode): Promise<boolean> =>
     invoke(IndexChannel.revealInFileExplorer, path, mode),
+  getWindowOpacity: (): Promise<number> => invoke(IndexChannel.getWindowOpacity),
+  setWindowOpacity: (opacity: number): Promise<number> =>
+    invoke(IndexChannel.setWindowOpacity, opacity),
+  minimizeWindow: (): Promise<void> => invoke(IndexChannel.minimizeWindow),
+  toggleMaximizeWindow: (): Promise<void> => invoke(IndexChannel.toggleMaximizeWindow),
+  closeWindow: (): Promise<void> => invoke(IndexChannel.closeWindow),
   onErrorLog: (callback: (error: ErrorLog) => void): (() => void) =>
     onMainEvent(AppChannel.errorLog, callback),
   project: {
