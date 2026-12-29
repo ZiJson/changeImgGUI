@@ -4,6 +4,9 @@ import type {
   CompanyConfig,
   CompanyFolder,
   ErrorLog,
+  McpConnectionInfo,
+  McpSettings,
+  McpSettingsPatch,
   ProjectInfo,
   RevealMode,
   TerminalConfig
@@ -56,6 +59,14 @@ export const TerminalChannel = {
   dispose: 'dispose-terminal',
   settings: 'terminal-settings',
   settingsUpdate: 'terminal-settings-update'
+} as const
+
+export const McpChannel = {
+  getMcpSettings: 'mcp:get-settings',
+  setMcpEnabled: 'mcp:set-enabled',
+  updateMcpSettings: 'mcp:update-settings',
+  getMcpConnectionInfo: 'mcp:get-connection-info',
+  getSettingsFilePath: 'mcp:get-settings-file-path'
 } as const
 
 export const AppChannel = {
@@ -121,6 +132,11 @@ export type IpcInvokeMap = {
   [TerminalChannel.dispose]: { args: []; return: void }
   [TerminalChannel.settings]: { args: []; return: TerminalConfig }
   [TerminalChannel.settingsUpdate]: { args: [config: TerminalConfig]; return: void }
+  [McpChannel.getMcpSettings]: { args: []; return: McpSettings }
+  [McpChannel.setMcpEnabled]: { args: [enabled: boolean]; return: McpConnectionInfo }
+  [McpChannel.updateMcpSettings]: { args: [patch: McpSettingsPatch]; return: McpConnectionInfo }
+  [McpChannel.getMcpConnectionInfo]: { args: []; return: McpConnectionInfo }
+  [McpChannel.getSettingsFilePath]: { args: []; return: string }
 }
 
 export type IpcMainEventMap = {

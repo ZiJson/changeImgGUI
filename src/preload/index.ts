@@ -7,6 +7,7 @@ import {
   GitChannel,
   ImageChannel,
   IndexChannel,
+  McpChannel,
   ProjectChannel,
   TerminalChannel,
   type IpcInvokeMap,
@@ -16,6 +17,9 @@ import type {
   CompanyConfig,
   CompanyFolder,
   ErrorLog,
+  McpConnectionInfo,
+  McpSettings,
+  McpSettingsPatch,
   ProjectInfo,
   RevealMode,
   TerminalConfig
@@ -114,6 +118,15 @@ const api = {
     getTerminalConfig: (): Promise<TerminalConfig> => invoke(TerminalChannel.settings),
     updateTerminalConfig: (config: TerminalConfig): Promise<void> =>
       invoke(TerminalChannel.settingsUpdate, config)
+  },
+  mcp: {
+    getSettings: (): Promise<McpSettings> => invoke(McpChannel.getMcpSettings),
+    setEnabled: (enabled: boolean): Promise<McpConnectionInfo> =>
+      invoke(McpChannel.setMcpEnabled, enabled),
+    updateSettings: (patch: McpSettingsPatch): Promise<McpConnectionInfo> =>
+      invoke(McpChannel.updateMcpSettings, patch),
+    getConnectionInfo: (): Promise<McpConnectionInfo> => invoke(McpChannel.getMcpConnectionInfo),
+    getSettingsFilePath: (): Promise<string> => invoke(McpChannel.getSettingsFilePath)
   }
 }
 

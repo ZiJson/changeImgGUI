@@ -46,6 +46,7 @@ import { useSetting } from '@renderer/hooks/useSetting'
 import { IconChevronDown, IconFolderOpen } from '@tabler/icons-react'
 import { useState } from 'react'
 import type { ProjectInfo } from 'src/shared/settings'
+import { McpSettingsCard } from './McpSettingsCard'
 
 const Settings = () => {
   const { projects, pickNewProject, createProject, isAdding, isPickingProject, isProjectsLoading } =
@@ -121,7 +122,9 @@ const Settings = () => {
             <Skeleton className="h-8 w-full max-w-sm" />
           ) : (
             <Field className="max-w-sm">
-              <FieldLabel htmlFor="window-opacity">視窗透明度 {Math.round(opacityValue * 100)}%</FieldLabel>
+              <FieldLabel htmlFor="window-opacity">
+                視窗透明度 {Math.round(opacityValue * 100)}%
+              </FieldLabel>
               <input
                 id="window-opacity"
                 type="range"
@@ -130,7 +133,7 @@ const Settings = () => {
                 step={0.01}
                 value={opacityValue}
                 disabled={isUpdatingWindowOpacity}
-                className="w-full accent-primary"
+                className="accent-primary w-full"
                 onChange={(event) => {
                   const next = Number(event.target.value)
                   setOpacityDraft(next)
@@ -147,6 +150,7 @@ const Settings = () => {
           )}
         </CardContent>
       </Card>
+      <McpSettingsCard />
       <Card className="min-w-sm">
         <CardHeader>
           <CardTitle>Terminal</CardTitle>

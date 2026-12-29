@@ -8,7 +8,13 @@ import {
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js'
-import { getMcpUrl, MCP_BIND_HOST, MCP_HTTP_PATH, type McpSettings } from '../../shared/settings'
+import {
+  getMcpUrl,
+  MCP_BIND_HOST,
+  MCP_HTTP_PATH,
+  type McpConnectionInfo,
+  type McpSettings
+} from '../../shared/settings'
 import { errorMessage, serviceError } from '../services/service-error'
 import { ensureMcpSettings, getMcpSettings } from '../services/setting.service'
 import { registerTools } from './tools'
@@ -27,14 +33,7 @@ type RunningServer = {
   sessions: Map<string, Session>
 }
 
-export type McpConnectionInfo = {
-  enabled: boolean
-  running: boolean
-  host: string
-  port: number
-  url: string
-  token: string
-}
+export type { McpConnectionInfo }
 
 let runningServer: RunningServer | null = null
 let lifecycleLock: Promise<void> = Promise.resolve()

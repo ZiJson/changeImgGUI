@@ -23,6 +23,33 @@ export type McpSettings = {
 export const getMcpUrl = (port: number = DEFAULT_MCP_PORT): string =>
   `http://${MCP_BIND_HOST}:${port}${MCP_HTTP_PATH}`
 
+export type McpConnectionInfo = {
+  enabled: boolean
+  running: boolean
+  host: string
+  port: number
+  url: string
+  token: string
+}
+
+export type McpSettingsPatch = Partial<Pick<McpSettings, 'enabled' | 'port'>>
+
+export const getMcpClientConfigSnippet = (url: string, token: string): string =>
+  JSON.stringify(
+    {
+      mcpServers: {
+        changeImgGUI: {
+          url,
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      }
+    },
+    null,
+    2
+  )
+
 export type ProjectInfo = {
   name: string
   path: string
