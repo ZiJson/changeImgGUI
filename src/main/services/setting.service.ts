@@ -1,6 +1,12 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import type { AppSettings, RevealMode } from '../../shared/settings'
+import {
+  DEFAULT_WINDOW_OPACITY,
+  MAX_WINDOW_OPACITY,
+  MIN_WINDOW_OPACITY,
+  type AppSettings,
+  type RevealMode
+} from '../../shared/settings'
 import { app, dialog, shell } from 'electron'
 import { errorMessage, isEnoent, serviceError } from './service-error'
 
@@ -12,7 +18,13 @@ const defaultSettings: AppSettings = {
   terminal: {
     selected: 'bash',
     options: []
-  }
+  },
+  opacity: DEFAULT_WINDOW_OPACITY
+}
+
+export const normalizeOpacity = (value: unknown): number => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULT_WINDOW_OPACITY
+  return Math.min(MAX_WINDOW_OPACITY, Math.max(MIN_WINDOW_OPACITY, value))
 }
 
 export const selectDirectory = async (defaultPath?: string): Promise<string | null> => {
@@ -74,10 +86,28 @@ export const getSettings = async (): Promise<AppSettings> => {
   }
 
   try {
-    return { ...defaultSettings, ...(JSON.parse(content) as Partial<AppSettings>) }
+    const parsed = JSON.parse(content) as Partial<AppSettings>
+    return {
+      ...defaultSettings,
+      ...parsed,
+      opacity: normalizeOpacity(parsed.opacity)
+    }
   } catch (error) {
     throw serviceError(`Invalid settings file: ${settingsPath}. ${errorMessage(error)}`, error)
   }
+}
+
+export const getWindowOpacity = async (): Promise<number> => {
+  const settings = await getSettings()
+  return normalizeOpacity(settings.opacity)
+}
+
+export const setWindowOpacity = async (opacity: number): Promise<number> => {
+  const settings = await getSettings()
+  const next = normalizeOpacity(opacity)
+  settings.opacity = next
+  await saveSettings(settings)
+  return next
 }
 
 export const saveSettings = async (settings: AppSettings): Promise<void> => {

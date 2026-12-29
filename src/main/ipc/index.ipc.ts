@@ -1,11 +1,14 @@
 import { shell } from 'electron'
 import { handle } from '../ipc-handler'
 import {
+  getWindowOpacity,
   revealInFileExplorer,
   selectDirectory,
   selectFile,
-  selectImages
+  selectImages,
+  setWindowOpacity
 } from '../services/setting.service'
+import { mainWindowRef } from '..'
 import { registerProjectIpc } from './project.ipc'
 import { registerImageIpc } from './image.ipc'
 import { registerGitIpc } from './git.ipc'
@@ -27,6 +30,23 @@ const registerIndexIpc = (): void => {
   })
   handle(IndexChannel.revealInFileExplorer, async (_, path, mode: RevealMode = 'select') => {
     return await revealInFileExplorer(path, mode)
+  })
+  handle(IndexChannel.getWindowOpacity, async () => {
+    return await getWindowOpacity()
+  })
+  handle(IndexChannel.setWindowOpacity, async (_, opacity) => {
+    return await setWindowOpacity(opacity)
+  })
+  handle(IndexChannel.minimizeWindow, () => {
+    mainWindowRef?.minimize()
+  })
+  handle(IndexChannel.toggleMaximizeWindow, () => {
+    if (!mainWindowRef) return
+    if (mainWindowRef.isMaximized()) mainWindowRef.unmaximize()
+    else mainWindowRef.maximize()
+  })
+  handle(IndexChannel.closeWindow, () => {
+    mainWindowRef?.close()
   })
 }
 

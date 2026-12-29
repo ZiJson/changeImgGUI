@@ -22,7 +22,8 @@ export const queryKeys = {
   gitImagePathsAll: ['git-image-paths'] as const,
   checkImagesAll: ['check-images-match'] as const,
   terminal: ['terminal'] as const,
-  terminalConfig: ['terminal', 'config'] as const
+  terminalConfig: ['terminal', 'config'] as const,
+  windowOpacity: ['window-opacity'] as const
 }
 
 export const projectsQueryOptions = queryOptions({
@@ -120,4 +121,9 @@ export const gitImagePathsQueryOptions = (
 export const terminalConfigQueryOptions = queryOptions({
   queryKey: queryKeys.terminalConfig,
   queryFn: () => window.api.terminal.getTerminalConfig()
+})
+
+export const windowOpacityQueryOptions = queryOptions({
+  queryKey: queryKeys.windowOpacity,
+  queryFn: () => window.api.getWindowOpacity()
 })

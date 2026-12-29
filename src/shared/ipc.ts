@@ -14,7 +14,12 @@ export const IndexChannel = {
   selectImages: 'select-images',
   selectFile: 'select-file',
   openExternal: 'open-external',
-  revealInFileExplorer: 'reveal-in-file-explorer'
+  revealInFileExplorer: 'reveal-in-file-explorer',
+  getWindowOpacity: 'get-window-opacity',
+  setWindowOpacity: 'set-window-opacity',
+  minimizeWindow: 'minimize-window',
+  toggleMaximizeWindow: 'toggle-maximize-window',
+  closeWindow: 'close-window'
 } as const
 
 export const ProjectChannel = {
@@ -68,6 +73,11 @@ export type IpcInvokeMap = {
   [IndexChannel.selectFile]: { args: [defaultPath?: string]; return: string | null }
   [IndexChannel.openExternal]: { args: [url: string]; return: void }
   [IndexChannel.revealInFileExplorer]: { args: [path: string, mode?: RevealMode]; return: boolean }
+  [IndexChannel.getWindowOpacity]: { args: []; return: number }
+  [IndexChannel.setWindowOpacity]: { args: [opacity: number]; return: number }
+  [IndexChannel.minimizeWindow]: { args: []; return: void }
+  [IndexChannel.toggleMaximizeWindow]: { args: []; return: void }
+  [IndexChannel.closeWindow]: { args: []; return: void }
   [ProjectChannel.addNewProject]: { args: [project: ProjectInfo]; return: void }
   [ProjectChannel.updateProject]: { args: [project: ProjectInfo]; return: void }
   [ProjectChannel.deleteProject]: { args: [project: ProjectInfo]; return: void }

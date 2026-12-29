@@ -14,11 +14,25 @@ export let mainWindowRef: BrowserWindow | null = null
 function createWindow(): void {
   // Create the browser window.
   const mainWindow = new BrowserWindow({
-    title: '123',
+    title: '盤口工具',
     width: 900,
     height: 670,
     show: false,
     autoHideMenuBar: true,
+    backgroundColor: '#00000000',
+    transparent: true,
+    alwaysOnTop: false,
+    accentColor: false,
+    ...(process.platform === 'darwin'
+      ? { titleBarStyle: 'hiddenInset' as const }
+      : {
+          titleBarStyle: 'hidden' as const,
+          titleBarOverlay: {
+            color: '#00000000',
+            symbolColor: '#f4efe8',
+            height: 56
+          }
+        }),
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -33,6 +47,7 @@ function createWindow(): void {
   mainWindowRef = mainWindow
 
   mainWindow.on('ready-to-show', () => {
+    mainWindow.setAlwaysOnTop(false)
     mainWindow.show()
   })
 

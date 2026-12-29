@@ -50,8 +50,19 @@ import type { ProjectInfo } from 'src/shared/settings'
 const Settings = () => {
   const { projects, pickNewProject, createProject, isAdding, isPickingProject, isProjectsLoading } =
     useProjects()
-  const { terminalConfig, onTerminalChange, isLoadingTerminalConfig, isUpdatingTerminal } =
-    useSetting()
+  const {
+    terminalConfig,
+    onTerminalChange,
+    isLoadingTerminalConfig,
+    isUpdatingTerminal,
+    windowOpacity,
+    isLoadingWindowOpacity,
+    isUpdatingWindowOpacity,
+    onOpacityChange,
+    onOpacityCommit
+  } = useSetting()
+  const [opacityDraft, setOpacityDraft] = useState<number | null>(null)
+  const opacityValue = opacityDraft ?? windowOpacity ?? 0.78
   const [draft, setDraft] = useState<ProjectInfo | null>(null)
   const [name, setName] = useState('')
 
@@ -92,6 +103,47 @@ const Settings = () => {
             </div>
           ) : (
             projects.map((project) => <ProjectItem key={project.path} project={project} />)
+          )}
+        </CardContent>
+      </Card>
+      <Card className="min-w-sm">
+        <CardHeader>
+          <CardTitle>透明度</CardTitle>
+          <CardDescription>調整後可以從視窗看到桌面。數值越高，畫面越不透明。</CardDescription>
+          {isUpdatingWindowOpacity && (
+            <CardAction>
+              <Spinner />
+            </CardAction>
+          )}
+        </CardHeader>
+        <CardContent>
+          {isLoadingWindowOpacity ? (
+            <Skeleton className="h-8 w-full max-w-sm" />
+          ) : (
+            <Field className="max-w-sm">
+              <FieldLabel htmlFor="window-opacity">視窗透明度 {Math.round(opacityValue * 100)}%</FieldLabel>
+              <input
+                id="window-opacity"
+                type="range"
+                min={0.45}
+                max={1}
+                step={0.01}
+                value={opacityValue}
+                disabled={isUpdatingWindowOpacity}
+                className="w-full accent-primary"
+                onChange={(event) => {
+                  const next = Number(event.target.value)
+                  setOpacityDraft(next)
+                  onOpacityChange(next)
+                }}
+                onPointerUp={() => {
+                  void onOpacityCommit(opacityValue).then(() => setOpacityDraft(null))
+                }}
+                onKeyUp={() => {
+                  void onOpacityCommit(opacityValue).then(() => setOpacityDraft(null))
+                }}
+              />
+            </Field>
           )}
         </CardContent>
       </Card>
