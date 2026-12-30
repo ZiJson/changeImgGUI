@@ -17,6 +17,7 @@ import {
 } from '../../shared/settings'
 import { errorMessage, serviceError } from '../services/service-error'
 import { ensureMcpSettings, getMcpSettings } from '../services/setting.service'
+import { MCP_SERVER_INSTRUCTIONS } from './instructions'
 import { registerTools } from './tools'
 
 const ALLOWED_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]'])
@@ -124,10 +125,15 @@ const readJsonBody = (req: IncomingMessage): Promise<unknown> => {
 }
 
 const createMcpServer = (): McpServer => {
-  const server = new McpServer({
-    name: 'changeImgGUI',
-    version: '1.2.0'
-  })
+  const server = new McpServer(
+    {
+      name: 'changeImgGUI',
+      version: '1.2.0'
+    },
+    {
+      instructions: MCP_SERVER_INSTRUCTIONS
+    }
+  )
   registerTools(server)
   return server
 }
