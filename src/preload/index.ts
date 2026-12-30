@@ -11,7 +11,8 @@ import {
   ProjectChannel,
   TerminalChannel,
   type IpcInvokeMap,
-  type IpcMainEventMap
+  type IpcMainEventMap,
+  type McpGuiSyncEvent
 } from '../shared/ipc'
 import type {
   CompanyConfig,
@@ -126,7 +127,9 @@ const api = {
     updateSettings: (patch: McpSettingsPatch): Promise<McpConnectionInfo> =>
       invoke(McpChannel.updateMcpSettings, patch),
     getConnectionInfo: (): Promise<McpConnectionInfo> => invoke(McpChannel.getMcpConnectionInfo),
-    getSettingsFilePath: (): Promise<string> => invoke(McpChannel.getSettingsFilePath)
+    getSettingsFilePath: (): Promise<string> => invoke(McpChannel.getSettingsFilePath),
+    onGuiSync: (callback: (event: McpGuiSyncEvent) => void): (() => void) =>
+      onMainEvent(McpChannel.guiSync, callback)
   }
 }
 

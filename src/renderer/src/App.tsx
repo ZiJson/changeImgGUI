@@ -6,6 +6,7 @@ import { route } from './route'
 import { useQuery } from '@tanstack/react-query'
 import { windowOpacityQueryOptions } from './lib/queries'
 import { applyWindowOpacity } from './hooks/useSetting'
+import { useMcpGuiSync } from './hooks/useMcpGuiSync'
 import { useEffect } from 'react'
 const DEFAULT_WINDOW_OPACITY = 0.78
 
@@ -19,10 +20,16 @@ function WindowOpacity() {
   return null
 }
 
+function McpGuiSync() {
+  useMcpGuiSync()
+  return null
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <WindowOpacity />
+      <McpGuiSync />
       <div id="app" className="app-window h-screen w-screen scrollbar-none overflow-hidden">
         <Layout>
           <Routes>

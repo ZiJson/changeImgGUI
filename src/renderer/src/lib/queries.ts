@@ -4,12 +4,16 @@ import type { CompanyFolder, ProjectInfo } from 'src/shared/settings'
 export const queryKeys = {
   projects: ['projects'] as const,
   companyFolderList: (project: ProjectInfo | null) => ['company-folder-list', project] as const,
+  companyFolderListAll: ['company-folder-list'] as const,
   favIcon: (project: ProjectInfo | null, folder: CompanyFolder | null) =>
     ['fav-icon-by-company-folder', project, folder] as const,
+  favIconAll: ['fav-icon-by-company-folder'] as const,
   imageFolder: (project: ProjectInfo | null, folder: CompanyFolder | null) =>
     ['image-folder-by-company-folder', project, folder] as const,
+  imageFolderAll: ['image-folder-by-company-folder'] as const,
   companyConfig: (project: ProjectInfo | null, folder: CompanyFolder | null) =>
     ['company-config-by-company-folder', project, folder] as const,
+  companyConfigAll: ['company-config-by-company-folder'] as const,
   checkImages: (project: ProjectInfo | null, folder: CompanyFolder | null, paths: string[]) =>
     ['check-images-match', project, folder, paths] as const,
   activeCompanyCode: (project: ProjectInfo | null) => ['activeCompanyCode', project] as const,

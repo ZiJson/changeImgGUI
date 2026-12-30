@@ -66,8 +66,15 @@ export const McpChannel = {
   setMcpEnabled: 'mcp:set-enabled',
   updateMcpSettings: 'mcp:update-settings',
   getMcpConnectionInfo: 'mcp:get-connection-info',
-  getSettingsFilePath: 'mcp:get-settings-file-path'
+  getSettingsFilePath: 'mcp:get-settings-file-path',
+  guiSync: 'mcp:gui-sync'
 } as const
+
+export type McpGuiSyncEvent =
+  | { kind: 'projects' }
+  | { kind: 'company-config' }
+  | { kind: 'image-files'; pathRewrites?: Record<string, string> }
+  | { kind: 'git' }
 
 export const AppChannel = {
   errorLog: 'error-log'
@@ -142,6 +149,7 @@ export type IpcInvokeMap = {
 export type IpcMainEventMap = {
   [TerminalChannel.output]: { args: [data: string] }
   [AppChannel.errorLog]: { args: [error: ErrorLog] }
+  [McpChannel.guiSync]: { args: [event: McpGuiSyncEvent] }
 }
 
 export type IpcRendererEventMap = {
