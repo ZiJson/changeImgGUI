@@ -4,7 +4,7 @@
 
 ## Purpose
 
-盤口工具 is a Windows desktop app for swapping images in a company web project. It matches new files to the images already in a company folder, fixes the name, format, or size when needed, and copies them into place. Commit, and running or building that project, stay in your editor.
+盤口工具 is a desktop app for swapping images in a company web project. It matches new files to the images already in a company folder, fixes the name, format, or size when needed, and copies them into place. A local MCP server on the same app lets an external agent run that work. Commit, and running or building that project, stay in your editor.
 
 ## Features
 
@@ -12,15 +12,17 @@
 
 Open 設定 and click 新增. Choose the web project folder. The app keeps the project and looks for `companyList` and a project config file (`multipage.project*` or `index*`). A blue mark means `companyList` was found. Only those projects can be selected on the image page.
 
-On the same page, Terminal chooses `bash` or `wsl`. A project opened from a WSL path uses that distro's Git.
+On the same page, 透明度 changes how much of the desktop shows through the window. Terminal chooses `bash` or `wsl`. A project opened from a WSL path uses that distro's Git.
 
-![Settings with a saved project and the terminal type](./docs/assets/settings.png)
+![Settings with no saved project, the opacity slider, and the terminal type](./docs/assets/settings.png)
 
 ### Choose a company folder
 
 Open 盤口更換圖片, select the project, then select a company folder. The page lists the favicon, the static image directory, and the company config. The config preview is read-only. 開啟並編輯 opens that file for you to change in an editor.
 
-![Company folder acme with its favicon, image directory, and config preview](./docs/assets/replace-images.png)
+Choosing a company folder needs a real company project. None was supplied for this documentation pass, so that selection was not run. The screenshot shows the page before a project is selected. 選擇專案 and 選擇盤口 stay unavailable until a saved project with `companyList` exists.
+
+![盤口更換圖片 before a project is selected](./docs/assets/change-img.png)
 
 ### Import, check, and replace images
 
@@ -28,7 +30,7 @@ Click 選取圖片 and choose the new files. Each file is matched to an existing
 
 替換圖片 stays off until every imported file has a match. Replace only copies the files. It does not commit, and it does not start or build the web project.
 
-The screenshot above shows `logo.png` matched `1/1`, with all four checks passing and 替換圖片 available.
+Those import, check, and replace steps need a real company folder. They were not run for this documentation pass, so there is no screenshot of a matched image or a completed replace.
 
 ### Switch the company the project runs
 
@@ -36,13 +38,15 @@ The 測試 card shows the project config and the company that is active now. 切
 
 Switching only works when that config has exactly one active declaration and exactly one commented declaration for the company, and the file exports a variable with `module.exports` or `export default`.
 
-![The switch control above the Git diff](./docs/assets/git-diff.png)
+Without a selected company, 切換 stays off. The screenshot below shows that empty state. Switching a real company config needs a company project, which was not supplied here.
+
+![測試 and Git Diff with no project selected](./docs/assets/git-diff.png)
 
 ### Review the Git diff
 
 Git Diff shows the repo root, the current branch, and how many files are modified, staged, added, deleted, renamed, or in conflict. Open a changed image to compare the new file with the copy from Git. The card is a preview of size and dimensions. It does not commit.
 
-The same screenshot shows one modified file after `logo.png` was replaced.
+The same screenshot shows Git Diff with no project selected. A diff after a real image replace needs a company project, which was not supplied here.
 
 ### Use the terminal
 
@@ -50,24 +54,58 @@ The terminal button at the bottom of the sidebar opens a shell in the app. It us
 
 ![The in-app terminal prompt](./docs/assets/terminal.png)
 
+### Use the local MCP server
+
+Open 本機 MCP in the sidebar. That page is `/mcp`. The server starts off. Turn on 開啟 MCP server. The badge changes from 未啟動 to 監聽中. Turn the switch off to stop listening.
+
+The default URL is `http://127.0.0.1:17321/mcp`. Change Port and confirm with Enter or by leaving the field. The URL updates, and the server listens on the new port.
+
+The page shows the token and a Cursor `mcp.json` snippet. Copy those into the client. Keep the token private. The screenshots below hide the token. Send `Authorization: Bearer <token>` on each request. A request without that header is rejected.
+
+![本機 MCP with the server off](./docs/assets/mcp-disabled.png)
+
+![本機 MCP listening on the default URL](./docs/assets/mcp-enabled.png)
+
+An external agent connects to that URL with Streamable HTTP and the bearer token. During initialize, the server sends market image replacement instructions. The agent is told to collect the project name, company code, and folder of images to replace; to show every match check; to fix failed checks when a fix exists; and to replace only after every check passes. After replace, it asks in order whether to run a local test, package, and create a branch and upload it, and it runs a step only after the user agrees.
+
+The tools cover saved projects, company folders, image match and replace, and Git status. They take explicit paths. File dialogs stay in the window. After a tool changes projects, company config, image files, or Git, the window refreshes. Replacing images through those tools still needs a real company project.
+
+The snippet to paste looks like this, with the token copied from the page:
+
+```json
+{
+  "mcpServers": {
+    "changeImgGUI": {
+      "url": "http://127.0.0.1:17321/mcp",
+      "headers": {
+        "Authorization": "Bearer <token>"
+      }
+    }
+  }
+}
+```
+
+The latest Windows installer is 1.2.0. That build does not include 本機 MCP. Use the source commands under Getting started until a later release includes this page.
+
 ## Getting started
 
-Download the Windows installer from the [latest release](https://github.com/ZiJson/changeImgGUI/releases/latest). The current file is [changeimggui-1.1.1-setup.exe](https://github.com/ZiJson/changeImgGUI/releases/download/v1.1.1/changeimggui-1.1.1-setup.exe).
+Download the Windows installer from the [latest release](https://github.com/ZiJson/changeImgGUI/releases/latest). The current file is [changeimggui-1.2.0-setup.exe](https://github.com/ZiJson/changeImgGUI/releases/download/v1.2.0/changeimggui-1.2.0-setup.exe).
 
 Run `setup.exe`. The installer adds a desktop shortcut named 盤口工具. Open the app from that shortcut. You do not start it from a terminal.
 
-This installer was not run in the session that captured the screenshots above. Those screenshots are from the same app, version 1.1.1.
+This installer was not run in the session that captured the screenshots above. Those screenshots are from the same app, version 1.2.0, started from source after the local MCP server landed on `main`.
 
-To change this app itself: `pnpm install`, then `pnpm dev`. `pnpm release:win` publishes a new `setup.exe` and needs `GH_TOKEN` or `GITHUB_TOKEN`.
+To change this app itself, or to run 本機 MCP before a release includes it: `pnpm install`, then `pnpm dev`. `pnpm release:win` publishes a new `setup.exe` and needs `GH_TOKEN` or `GITHUB_TOKEN`. The release command was not run here.
 
 ## Architecture
 
-The window is the React UI. Actions go to the Electron process, which updates the project files and reads Git. Errors from that work are listed in Error Logs.
+The window is the React UI. Actions go to the Electron process, which updates the project files and reads Git. An MCP client uses the same process over local HTTP. Errors from that work are listed in Error Logs.
 
 ```mermaid
 flowchart LR
   User --> Window["盤口工具"]
-  Window --> Main["Electron process"]
+  Agent["MCP client"] --> Main["Electron process"]
+  Window --> Main
   Main --> Files["Company images and config"]
   Main --> Git["Git or WSL Git"]
   Main -->|errors| Window
@@ -76,9 +114,9 @@ flowchart LR
 ## Repository structure
 
 ```text
-src/main/        Electron process that edits files and reads Git
+src/main/        Electron process that edits files, reads Git, and hosts the local MCP server
 src/preload/     Bridge the window uses
-src/renderer/    React UI, including 盤口更換圖片 and 設定
+src/renderer/    React UI, including 盤口更換圖片, 本機 MCP, and 設定
 src/shared/      Types shared by the UI and the Electron process
 docs/assets/     Screenshots used above
 ```
