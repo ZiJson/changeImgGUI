@@ -12,4 +12,7 @@ export const registerGitIpc = (): void => {
   handle(GitChannel.getGitRepoInfo, async (_, projectPath) => {
     return await gitService.getRepoInfo(projectPath)
   })
+  handle(GitChannel.switchToMainAndPull, async (_, projectPath) => {
+    return await gitService.switchToMainAndPull(projectPath)
+  })
 }

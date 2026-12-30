@@ -56,6 +56,7 @@ export type ProjectInfo = {
   description: string
   companyListPath?: string
   configPath?: string
+  nodeVersion?: string
 }
 
 export type CompanyFolder = {

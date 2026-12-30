@@ -3,6 +3,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import path from 'node:path'
 import { z } from 'zod'
 import type { CompanyFolder, ProjectInfo } from '../../shared/settings'
+import { revealInFileExplorer } from '../gui/explorer'
 import * as gitService from '../services/git.service'
 import * as imageService from '../services/image.service'
 import * as projectService from '../services/project.service'
@@ -73,7 +74,7 @@ const pathRewritesFromPairs = (
  * Register MCP tools on the in-app server.
  *
  * Tools take explicit paths and call the shared services. They must not call
- * src/main/gui dialog or explorer helpers.
+ * src/main/gui dialog helpers.
  */
 export const registerTools = (server: McpServer): void => {
   server.registerTool(
@@ -126,10 +127,14 @@ export const registerTools = (server: McpServer): void => {
         name: z.string().optional().describe('Updated project display name'),
         description: z.string().optional().describe('Updated project description'),
         companyListPath: pathArg.optional().describe('Updated companyList folder path'),
-        configPath: pathArg.optional().describe('Updated company config file path')
+        configPath: pathArg.optional().describe('Updated company config file path'),
+        nodeVersion: z
+          .string()
+          .optional()
+          .describe('Node version saved in the project settings, such as 16 or 18.20.8')
       }
     },
-    async ({ path: projectPath, name, description, companyListPath, configPath }) =>
+    async ({ path: projectPath, name, description, companyListPath, configPath, nodeVersion }) =>
       runTool(async () => {
         const current = await requireProject(projectPath)
         const project: ProjectInfo = {
@@ -137,7 +142,8 @@ export const registerTools = (server: McpServer): void => {
           ...(name !== undefined ? { name: name.trim() || current.name } : {}),
           ...(description !== undefined ? { description } : {}),
           ...(companyListPath !== undefined ? { companyListPath } : {}),
-          ...(configPath !== undefined ? { configPath } : {})
+          ...(configPath !== undefined ? { configPath } : {}),
+          ...(nodeVersion !== undefined ? { nodeVersion: nodeVersion.trim() || undefined } : {})
         }
 
         await projectService.updateProject(project)
@@ -417,5 +423,49 @@ export const registerTools = (server: McpServer): void => {
       runTool(async () => ({
         repo: await gitService.getRepoInfo(projectPath)
       }))
+  )
+
+  server.registerTool(
+    'switch_to_main_and_pull',
+    {
+      title: 'Switch to main and pull',
+      description:
+        'Switch the project to its main branch, either main or master, then pull the latest commits. The working tree must be clean.',
+      inputSchema: {
+        projectPath: pathArg.describe('Project folder path')
+      }
+    },
+    async ({ projectPath }) =>
+      runTool(async () => {
+        const result = await gitService.switchToMainAndPull(projectPath)
+        notifyRendererMcpMutation({ kind: 'git' })
+        return { result }
+      })
+  )
+
+  server.registerTool(
+    'reveal_in_explorer',
+    {
+      title: 'Reveal in explorer',
+      description:
+        'Open or reveal an explicit file or folder path with revealInFileExplorer. Use mode open to open a package folder such as dist or build.',
+      inputSchema: {
+        path: pathArg.describe('File or folder path to reveal'),
+        mode: z
+          .enum(['select', 'open'])
+          .optional()
+          .describe('select highlights the path in its parent folder. open opens the folder.')
+      }
+    },
+    async ({ path: targetPath, mode }) =>
+      runTool(async () => {
+        const revealMode = mode ?? 'open'
+        await revealInFileExplorer(targetPath, revealMode)
+        return {
+          opened: revealMode === 'open',
+          path: targetPath,
+          mode: revealMode
+        }
+      })
   )
 }

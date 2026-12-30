@@ -88,6 +88,20 @@ export const useProjects = (curProjects?: ProjectInfo) => {
     [update, curProjects]
   )
 
+  const setNodeVersion = useCallback(
+    async (nodeVersion: string, project?: ProjectInfo) => {
+      const p = project || curProjects
+
+      if (!p) {
+        return
+      }
+
+      const next = nodeVersion.trim()
+      await update({ ...p, nodeVersion: next || undefined })
+    },
+    [update, curProjects]
+  )
+
   const deleteProject = useCallback(
     async (project?: ProjectInfo) => {
       const p = project || curProjects
@@ -118,6 +132,7 @@ export const useProjects = (curProjects?: ProjectInfo) => {
     setCompanyListPath,
     getCompanyFolderList,
     hasCompanyListPath,
-    setConfigPath
+    setConfigPath,
+    setNodeVersion
   }
 }

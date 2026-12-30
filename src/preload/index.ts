@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { electronAPI, type ElectronAPI } from '@electron-toolkit/preload'
-import type { GitImagePaths, GitRepoInfo, GitStatus } from '../shared/git'
+import type { GitImagePaths, GitMainUpdateResult, GitRepoInfo, GitStatus } from '../shared/git'
 import type { ImageAlternativeResult, ImagePathPair } from '../shared/image'
 import {
   AppChannel,
@@ -106,7 +106,9 @@ const api = {
     getGitImagePaths: (projectPath: string, relativePath: string): Promise<GitImagePaths> =>
       invoke(GitChannel.getGitImagePaths, projectPath, relativePath),
     getGitRepoInfo: (projectPath: string): Promise<GitRepoInfo> =>
-      invoke(GitChannel.getGitRepoInfo, projectPath)
+      invoke(GitChannel.getGitRepoInfo, projectPath),
+    switchToMainAndPull: (projectPath: string): Promise<GitMainUpdateResult> =>
+      invoke(GitChannel.switchToMainAndPull, projectPath)
   },
   terminal: {
     createTerminal: (): Promise<boolean> => invoke(TerminalChannel.create),

@@ -25,3 +25,9 @@ export type GitStatus = {
 export type GitRepoInfo = {
   root: string
 }
+
+export type GitMainUpdateResult = {
+  branch: string
+  previousBranch: string | null
+  status: GitStatus
+}
