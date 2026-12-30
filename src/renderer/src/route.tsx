@@ -1,7 +1,8 @@
-import { IconDashboard, IconPhotoCog } from '@tabler/icons-react'
+import { IconDashboard, IconPhotoCog, IconServer } from '@tabler/icons-react'
 // import Home from '@renderer/page/Home'
 import Settings from '@renderer/page/Settings'
 import ChangeImg from './page/ChangeImg'
+import Mcp from './page/Mcp'
 import { Navigate } from 'react-router'
 
 export const route = [
@@ -21,6 +22,12 @@ export const route = [
     url: '/changeImg',
     icon: IconPhotoCog,
     element: <ChangeImg />
+  },
+  {
+    title: '本機 MCP',
+    url: '/mcp',
+    icon: IconServer,
+    element: <Mcp />
   },
   {
     title: '設定',

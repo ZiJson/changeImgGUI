@@ -46,7 +46,6 @@ import { useSetting } from '@renderer/hooks/useSetting'
 import { IconChevronDown, IconFolderOpen } from '@tabler/icons-react'
 import { useState } from 'react'
 import type { ProjectInfo } from 'src/shared/settings'
-import { McpSettingsCard } from './McpSettingsCard'
 
 const Settings = () => {
   const { projects, pickNewProject, createProject, isAdding, isPickingProject, isProjectsLoading } =
@@ -150,7 +149,6 @@ const Settings = () => {
           )}
         </CardContent>
       </Card>
-      <McpSettingsCard />
       <Card className="min-w-sm">
         <CardHeader>
           <CardTitle>Terminal</CardTitle>
