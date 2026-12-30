@@ -15,8 +15,8 @@ export const registerTerminalIPC = (mainWindow: BrowserWindow) => {
       terminalProcess.kill()
       terminalProcess = null
     }
-    const settings = await settingService.getSettings()
-    const isWsl = settings.terminal.selected === 'wsl'
+    const terminal = await settingService.getTerminalConfig()
+    const isWsl = terminal.selected === 'wsl'
 
     const shell = process.platform === 'win32' ? (isWsl ? 'wsl.exe' : 'bash.exe') : 'bash'
 
@@ -59,14 +59,12 @@ export const registerTerminalIPC = (mainWindow: BrowserWindow) => {
   })
 
   handle(TerminalChannel.settings, async (): Promise<TerminalConfig> => {
-    const settings = await settingService.getSettings()
+    const terminal = await settingService.getTerminalConfig()
 
-    return { ...settings.terminal, options: ['bash', 'wsl'] }
+    return { ...terminal, options: ['bash', 'wsl'] }
   })
 
   handle(TerminalChannel.settingsUpdate, async (_, config: TerminalConfig) => {
-    const settings = await settingService.getSettings()
-    settings.terminal = config
-    await settingService.saveSettings(settings)
+    await settingService.updateTerminalConfig(config)
   })
 }

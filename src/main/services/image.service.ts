@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { app } from 'electron'
 import sharp from 'sharp'
 
 import type { CompanyFolder } from '../../shared/settings'
@@ -15,6 +16,46 @@ import type {
 import { errorMessage, serviceError } from './service-error'
 
 const IMAGE_EXTENSIONS = new Set(['.webp', '.png', '.jpg', '.jpeg'])
+
+const imageTempDir = path.join(app.getPath('temp'), 'changeImgGUI')
+
+export const copyImagesToTemp = async (paths: string[]): Promise<string[]> => {
+  try {
+    await fs.rm(imageTempDir, { recursive: true, force: true })
+    await fs.mkdir(imageTempDir, { recursive: true })
+  } catch (error) {
+    throw serviceError(
+      `Failed to prepare the image temp directory: ${imageTempDir}. ${errorMessage(error)}`,
+      error
+    )
+  }
+
+  const usedNames = new Set<string>()
+
+  return Promise.all(
+    paths.map(async (sourcePath) => {
+      const baseName = path.basename(sourcePath)
+
+      if (usedNames.has(baseName)) {
+        throw new Error(`Duplicate temp image file name: ${baseName}`)
+      }
+
+      usedNames.add(baseName)
+      const targetPath = path.join(imageTempDir, baseName)
+
+      try {
+        await fs.copyFile(sourcePath, targetPath)
+      } catch (error) {
+        throw serviceError(
+          `Failed to copy image to the temp directory: ${sourcePath}. ${errorMessage(error)}`,
+          error
+        )
+      }
+
+      return targetPath
+    })
+  )
+}
 
 // 檔名不區分大小寫，且不包含副檔名
 const getFileNameWithoutExtension = (filePath: string): string =>
