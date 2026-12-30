@@ -85,17 +85,17 @@ The snippet to paste looks like this, with the token copied from the page:
 }
 ```
 
-The latest Windows installer is 1.2.0. That build does not include 本機 MCP. Use the source commands under Getting started until a later release includes this page.
+The latest Windows installer is 1.3.0. That build includes 本機 MCP.
 
 ## Getting started
 
-Download the Windows installer from the [latest release](https://github.com/ZiJson/changeImgGUI/releases/latest). The current file is [changeimggui-1.2.0-setup.exe](https://github.com/ZiJson/changeImgGUI/releases/download/v1.2.0/changeimggui-1.2.0-setup.exe).
+Download the Windows installer from the [latest release](https://github.com/ZiJson/changeImgGUI/releases/latest). The current file is [changeimggui-1.3.0-setup.exe](https://github.com/ZiJson/changeImgGUI/releases/download/v1.3.0/changeimggui-1.3.0-setup.exe).
 
 Run `setup.exe`. The installer adds a desktop shortcut named 盤口工具. Open the app from that shortcut. You do not start it from a terminal.
 
 This installer was not run in the session that captured the screenshots above. Those screenshots are from the same app, version 1.2.0, started from source after the local MCP server landed on `main`.
 
-To change this app itself, or to run 本機 MCP before a release includes it: `pnpm install`, then `pnpm dev`. `pnpm release:win` publishes a new `setup.exe` and needs `GH_TOKEN` or `GITHUB_TOKEN`. The release command was not run here.
+To change this app itself: `pnpm install`, then `pnpm dev`. `pnpm release:win` publishes a new `setup.exe` and needs `GH_TOKEN` or `GITHUB_TOKEN`. The release command was not run here.
 
 ## Architecture
 

@@ -85,17 +85,17 @@ Git Diff 顯示專案根目錄、目前分支，以及 modified、staged、added
 }
 ```
 
-目前最新的 Windows 安裝檔是 1.2.0。那個版本還沒有本機 MCP。在之後的 Release 含有這一頁之前，請用啟動方式裡的原始碼指令。
+目前最新的 Windows 安裝檔是 1.3.0。那個版本已包含本機 MCP。
 
 ## 啟動方式
 
-從[最新的 Release](https://github.com/ZiJson/changeImgGUI/releases/latest) 下載 Windows 安裝檔。目前的檔案是 [changeimggui-1.2.0-setup.exe](https://github.com/ZiJson/changeImgGUI/releases/download/v1.2.0/changeimggui-1.2.0-setup.exe)。
+從[最新的 Release](https://github.com/ZiJson/changeImgGUI/releases/latest) 下載 Windows 安裝檔。目前的檔案是 [changeimggui-1.3.0-setup.exe](https://github.com/ZiJson/changeImgGUI/releases/download/v1.3.0/changeimggui-1.3.0-setup.exe)。
 
 執行 `setup.exe`。安裝程式會在桌面建立名為盤口工具的捷徑。從捷徑開啟，不要從終端機啟動。
 
 截圖那次沒有執行這個安裝檔。畫面來自同一個 1.2.0 程式，是本機 MCP server 進入 `main` 之後從原始碼啟動的。
 
-若要改這個程式本身，或在 Release 尚未包含本機 MCP 時使用它：`pnpm install`，然後 `pnpm dev`。`pnpm release:win` 會發布新的 `setup.exe`，需要 `GH_TOKEN` 或 `GITHUB_TOKEN`。這次沒有執行發布指令。
+若要改這個程式本身：`pnpm install`，然後 `pnpm dev`。`pnpm release:win` 會發布新的 `setup.exe`，需要 `GH_TOKEN` 或 `GITHUB_TOKEN`。這次沒有執行發布指令。
 
 ## 架構
 
