@@ -21,6 +21,7 @@ export const queryKeys = {
   gitInfo: (project: ProjectInfo | null) => ['git-info', project] as const,
   gitInfoAll: ['git-info'] as const,
   gitRepo: (project: ProjectInfo | null) => ['git-repo', project] as const,
+  gitRepoAll: ['git-repo'] as const,
   gitImagePaths: (project: ProjectInfo | null, relativePath: string) =>
     ['git-image-paths', project, relativePath] as const,
   gitImagePathsAll: ['git-image-paths'] as const,

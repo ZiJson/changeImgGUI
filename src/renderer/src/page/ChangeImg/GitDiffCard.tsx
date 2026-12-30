@@ -28,11 +28,25 @@ import {
 import { getNameFromPath } from '@renderer/lib/tool'
 import { Separator } from '@renderer/components/ui/separator'
 import { Skeleton } from '@renderer/components/ui/skeleton'
+import { Spinner } from '@renderer/components/ui/spinner'
 import { IconArrowLeftBar } from '@tabler/icons-react'
 import type { GitImageInfo } from 'src/shared/git'
 
 export const GitDiffCard = ({ project }: { project: ProjectInfo | null }) => {
-  const { gitStatus, repoInfo, isLoadingGitStatus, isLoadingRepoInfo } = useGitDiff(project)
+  const {
+    gitStatus,
+    repoInfo,
+    isLoadingGitStatus,
+    isLoadingRepoInfo,
+    switchToMainAndPull,
+    isSwitchingToMain
+  } = useGitDiff(project)
+
+  const onSwitchToMainAndPull = () => {
+    if (!project) return
+    void switchToMainAndPull()
+  }
+
   return (
     <Card size="sm">
       <CardHeader>
@@ -53,6 +67,15 @@ export const GitDiffCard = ({ project }: { project: ProjectInfo | null }) => {
             gitStatus?.current
           )}
         </CardDescription>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!project || isSwitchingToMain}
+          onClick={onSwitchToMainAndPull}
+        >
+          {isSwitchingToMain && <Spinner data-icon="inline-start" />}
+          切換到主分支並 pull latest
+        </Button>
       </CardHeader>
       <CardContent>
         {isLoadingGitStatus ? (

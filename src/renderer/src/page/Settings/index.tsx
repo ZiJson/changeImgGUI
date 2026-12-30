@@ -231,9 +231,17 @@ const Settings = () => {
 }
 
 const ProjectItem = ({ project }: { project: ProjectInfo }) => {
-  const { setCompanyListPath, hasCompanyListPath, setConfigPath, deleteProject, isDeleting } =
-    useProjects(project)
+  const {
+    setCompanyListPath,
+    hasCompanyListPath,
+    setConfigPath,
+    setNodeVersion,
+    deleteProject,
+    isDeleting,
+    isUpdating
+  } = useProjects(project)
   const [pendingPath, setPendingPath] = useState<'company' | 'config' | null>(null)
+  const [nodeVersionDraft, setNodeVersionDraft] = useState(project.nodeVersion ?? '')
 
   const onSetCompanyListPath = async () => {
     setPendingPath('company')
@@ -323,6 +331,22 @@ const ProjectItem = ({ project }: { project: ProjectInfo }) => {
               {pendingPath === 'config' ? <Spinner /> : <IconFolderOpen />}
             </Button>
           </ItemActions>
+        </Item>
+        <Item variant="outline" size="xs">
+          <ItemContent>
+            <ItemTitle>Node 版本</ItemTitle>
+            <ItemDescription>這個專案使用的 Node 版本。</ItemDescription>
+            <Input
+              value={nodeVersionDraft}
+              placeholder="例如 16 或 18.20.8"
+              disabled={isUpdating}
+              onChange={(event) => setNodeVersionDraft(event.target.value)}
+              onBlur={() => {
+                if ((project.nodeVersion ?? '') === nodeVersionDraft.trim()) return
+                void setNodeVersion(nodeVersionDraft, project)
+              }}
+            />
+          </ItemContent>
         </Item>
       </CollapsibleContent>
     </Collapsible>

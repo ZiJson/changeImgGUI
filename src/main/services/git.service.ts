@@ -1,5 +1,5 @@
 import { simpleGit } from 'simple-git'
-import type { GitImagePaths, GitRepoInfo, GitStatus } from '../../shared/git'
+import type { GitImagePaths, GitMainUpdateResult, GitRepoInfo, GitStatus } from '../../shared/git'
 import path from 'path'
 import fs from 'fs/promises'
 import { app } from 'electron'
@@ -84,6 +84,96 @@ export const getGitStatus = async (projectPath: string): Promise<GitStatus> => {
     return parseGitStatus(output)
   } catch (error) {
     throw serviceError(`Failed to get Git status: ${projectPath}. ${errorMessage(error)}`, error)
+  }
+}
+
+const runGit = async (projectPath: string, args: string[]): Promise<string> => {
+  if (!isWslPath(projectPath)) {
+    return simpleGit(projectPath).raw(args)
+  }
+
+  const { distro, linuxPath } = toWslLinuxPath(projectPath)
+  return runWslGit(distro, linuxPath, args)
+}
+
+const gitRefExists = async (projectPath: string, ref: string): Promise<boolean> => {
+  try {
+    await runGit(projectPath, ['rev-parse', '--verify', '--quiet', ref])
+    return true
+  } catch {
+    return false
+  }
+}
+
+const resolveMainBranch = async (projectPath: string): Promise<string> => {
+  try {
+    const symbolic = (
+      await runGit(projectPath, ['symbolic-ref', '--quiet', 'refs/remotes/origin/HEAD'])
+    ).trim()
+    const branch = symbolic.replace(/^refs\/remotes\/origin\//, '')
+    if (branch) return branch
+  } catch {
+    // Fall through to main or master when origin/HEAD is unset.
+  }
+
+  for (const branch of ['main', 'master']) {
+    if (
+      (await gitRefExists(projectPath, branch)) ||
+      (await gitRefExists(projectPath, `origin/${branch}`))
+    ) {
+      return branch
+    }
+  }
+
+  throw new Error('Main branch was not found. Expected main or master.')
+}
+
+export const switchToMainAndPull = async (projectPath: string): Promise<GitMainUpdateResult> => {
+  try {
+    const previousStatus = await getGitStatus(projectPath)
+
+    if (!previousStatus.isClean) {
+      throw new Error(
+        'Working tree is not clean. Commit or discard changes before switching to the main branch and pulling.'
+      )
+    }
+
+    await runGit(projectPath, ['fetch', 'origin'])
+
+    const branch = await resolveMainBranch(projectPath)
+    const hasLocalBranch = await gitRefExists(projectPath, branch)
+    const hasRemoteBranch = await gitRefExists(projectPath, `origin/${branch}`)
+
+    if (!hasLocalBranch && !hasRemoteBranch) {
+      throw new Error(`Main branch was not found: ${branch}`)
+    }
+
+    if (previousStatus.current !== branch) {
+      if (hasLocalBranch) {
+        await runGit(projectPath, ['checkout', branch])
+      } else {
+        await runGit(projectPath, ['checkout', '-B', branch, `origin/${branch}`])
+      }
+    }
+
+    await runGit(projectPath, ['pull', '--ff-only'])
+
+    return {
+      branch,
+      previousBranch: previousStatus.current,
+      status: await getGitStatus(projectPath)
+    }
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith('Working tree is not clean')) {
+      throw error
+    }
+    if (error instanceof Error && error.message.startsWith('Main branch was not found')) {
+      throw error
+    }
+    throw serviceError(
+      `Failed to switch to the main branch and pull: ${projectPath}. ${errorMessage(error)}`,
+      error
+    )
   }
 }
 

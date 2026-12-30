@@ -1,4 +1,4 @@
-import type { GitImagePaths, GitRepoInfo, GitStatus } from './git'
+import type { GitImagePaths, GitMainUpdateResult, GitRepoInfo, GitStatus } from './git'
 import type { ImageAlternativeResult, ImagePathPair } from './image'
 import type {
   CompanyConfig,
@@ -49,7 +49,8 @@ export const ImageChannel = {
 export const GitChannel = {
   getGitStatus: 'git:get-git-status',
   getGitImagePaths: 'git:get-git-image-paths',
-  getGitRepoInfo: 'git:get-git-repo-info'
+  getGitRepoInfo: 'git:get-git-repo-info',
+  switchToMainAndPull: 'git:switch-to-main-and-pull'
 } as const
 
 export const TerminalChannel = {
@@ -135,6 +136,7 @@ export type IpcInvokeMap = {
     return: GitImagePaths
   }
   [GitChannel.getGitRepoInfo]: { args: [projectPath: string]; return: GitRepoInfo }
+  [GitChannel.switchToMainAndPull]: { args: [projectPath: string]; return: GitMainUpdateResult }
   [TerminalChannel.create]: { args: []; return: boolean }
   [TerminalChannel.dispose]: { args: []; return: void }
   [TerminalChannel.settings]: { args: []; return: TerminalConfig }
