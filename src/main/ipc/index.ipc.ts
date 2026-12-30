@@ -8,6 +8,7 @@ import { mainWindowRef } from '..'
 import { registerProjectIpc } from './project.ipc'
 import { registerImageIpc } from './image.ipc'
 import { registerGitIpc } from './git.ipc'
+import { registerMcpIpc } from './mcp.ipc'
 import { IndexChannel } from '../../shared/ipc'
 import type { RevealMode } from '../../shared/settings'
 
@@ -55,4 +56,5 @@ export const registerAllIpc = (): void => {
   registerProjectIpc()
   registerImageIpc()
   registerGitIpc()
+  registerMcpIpc()
 }

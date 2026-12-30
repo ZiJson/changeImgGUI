@@ -23,7 +23,9 @@ export const queryKeys = {
   checkImagesAll: ['check-images-match'] as const,
   terminal: ['terminal'] as const,
   terminalConfig: ['terminal', 'config'] as const,
-  windowOpacity: ['window-opacity'] as const
+  windowOpacity: ['window-opacity'] as const,
+  mcpConnection: ['mcp-connection'] as const,
+  mcpSettingsFilePath: ['mcp-settings-file-path'] as const
 }
 
 export const projectsQueryOptions = queryOptions({
@@ -126,4 +128,14 @@ export const terminalConfigQueryOptions = queryOptions({
 export const windowOpacityQueryOptions = queryOptions({
   queryKey: queryKeys.windowOpacity,
   queryFn: () => window.api.getWindowOpacity()
+})
+
+export const mcpConnectionQueryOptions = queryOptions({
+  queryKey: queryKeys.mcpConnection,
+  queryFn: () => window.api.mcp.getConnectionInfo()
+})
+
+export const mcpSettingsFilePathQueryOptions = queryOptions({
+  queryKey: queryKeys.mcpSettingsFilePath,
+  queryFn: () => window.api.mcp.getSettingsFilePath()
 })
