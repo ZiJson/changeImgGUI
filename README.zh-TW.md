@@ -12,7 +12,11 @@
 
 打開設定，按新增，選 web 專案資料夾。程式會記住這個專案，並尋找 `companyList` 與專案設定檔（`multipage.project*` 或 `index*`）。有藍色標記代表已找到 `companyList`。只有這種專案能在換圖頁被選到。
 
+專案儲存後，展開它可以設定 Node 版本。欄位可填例如 `16` 或 `18.20.8`。離開該欄位時會儲存。MCP client 做本地測試或打包時，會使用這個已儲存的版本。
+
 同一頁的透明度可調整視窗透出桌面的程度。Terminal 可選 `bash` 或 `wsl`。從 WSL 路徑打開的專案會使用該發行版的 Git。
+
+這次撰寫說明時打開了 1.4.0 的設定頁。當時沒有已儲存的專案，因此 Node 版本欄位沒有出現在畫面上。
 
 ![尚未儲存專案的設定頁，含透明度與終端機類型](./docs/assets/settings.png)
 
@@ -46,7 +50,9 @@
 
 Git Diff 顯示專案根目錄、目前分支，以及 modified、staged、added、deleted、renamed、conflicted 的數量。打開變更的圖片可對照 Git 裡的舊檔，用來確認尺寸。這裡只供預覽，不會 commit。
 
-同一張圖是尚未選專案的 Git Diff。真實換圖之後的 diff 需要公司專案，這次沒有提供。
+切換到主分支並 pull latest 會把已選專案切到 `main` 或 `master`，並拉取最新 commit。工作區必須是乾淨的。若不乾淨，這次切換會停下，並請你先 commit 或捨棄本機變更。尚未選專案時，這個按鈕是關閉的。
+
+截圖是尚未選專案的 Git Diff，因此按鈕是關閉的。真實的切換，以及換圖之後的 diff，都需要先選專案。這次沒有選到專案。
 
 ### 使用終端機
 
@@ -66,9 +72,13 @@ Git Diff 顯示專案根目錄、目前分支，以及 modified、staged、added
 
 ![本機 MCP 正在預設 URL 監聽](./docs/assets/mcp-enabled.png)
 
-外部 agent 用 Streamable HTTP 連上該 URL，並帶上 bearer token。Initialize 時，server 會送出盤口換圖說明。Agent 會被要求收集專案名稱、盤口代碼，以及要替換的圖片資料夾；顯示每一項匹配檢查；能修的失敗項目就修正；全部檢查通過後才替換。替換之後，依序詢問是否做本地測試、打包，以及建立分支並上傳，而且只在使用者同意後才執行該步驟。
+外部 agent 用 Streamable HTTP 連上該 URL，並帶上 bearer token。Initialize 時，server 會送出盤口換圖說明。任何替換開始前，agent 會被要求先把專案切到主分支並拉取最新 commit。若因為工作區不乾淨而失敗，agent 會告訴你，並協助 stash 或捨棄變更，然後再試一次。這次更新成功之前，不會開始替換。
 
-這些 tools 涵蓋已儲存專案、盤口資料夾、圖片比對與替換，以及 Git 狀態。它們接收明確路徑。檔案對話框留在視窗裡。tool 改了專案、盤口設定、圖片檔或 Git 之後，視窗會重新整理。用這些 tools 替換圖片仍需要真實的公司專案。
+接著 agent 會收集專案名稱、盤口代碼，以及要替換的圖片資料夾；顯示每一項匹配檢查；能修的失敗項目就修正；全部檢查通過後才替換。替換之後，依序詢問是否做本地測試、打包，以及建立分支並上傳，而且只在你同意後才執行該步驟。
+
+本地測試或打包會使用專案設定裡已儲存的 Node 版本。Agent 會用 `nvm` 切換 Node；若 `nvm` 沒有該版本，則改用 `fnm`。本地測試或打包成功後，只有在專案尚未儲存 Node 版本時，才會把這次使用的版本記下來。打包完成後，會打開輸出資料夾。
+
+這些 tools 涵蓋已儲存專案、盤口資料夾、圖片比對與替換、Git 狀態、切換到主分支並拉取，以及打開檔案或資料夾。它們接收明確路徑。檔案對話框留在視窗裡。tool 改了專案、盤口設定、圖片檔或 Git 之後，視窗會重新整理。用這些 tools 替換圖片仍需要真實的公司專案。
 
 要貼上的片段如下，token 從頁面複製：
 
@@ -85,17 +95,15 @@ Git Diff 顯示專案根目錄、目前分支，以及 modified、staged、added
 }
 ```
 
-目前最新的 Windows 安裝檔是 1.3.0。那個版本已包含本機 MCP。
-
 ## 啟動方式
 
-從[最新的 Release](https://github.com/ZiJson/changeImgGUI/releases/latest) 下載 Windows 安裝檔。目前的檔案是 [changeimggui-1.3.0-setup.exe](https://github.com/ZiJson/changeImgGUI/releases/download/v1.3.0/changeimggui-1.3.0-setup.exe)。
+從[最新的 Release](https://github.com/ZiJson/changeImgGUI/releases/latest) 下載 Windows 安裝檔。目前的檔案是 [changeimggui-1.4.0-setup.exe](https://github.com/ZiJson/changeImgGUI/releases/download/v1.4.0/changeimggui-1.4.0-setup.exe)。
 
 執行 `setup.exe`。安裝程式會在桌面建立名為盤口工具的捷徑。從捷徑開啟，不要從終端機啟動。
 
-截圖那次沒有執行這個安裝檔。畫面來自同一個 1.2.0 程式，是本機 MCP server 進入 `main` 之後從原始碼啟動的。
+截圖那次沒有執行這個安裝檔。畫面來自同一個 1.4.0 程式，從原始碼啟動。
 
-若要改這個程式本身：`pnpm install`，然後 `pnpm dev`。`pnpm release:win` 會發布新的 `setup.exe`，需要 `GH_TOKEN` 或 `GITHUB_TOKEN`。這次沒有執行發布指令。
+若要改這個程式本身：`pnpm install`，然後 `pnpm dev`。`pnpm release:win` 會發布新的 `setup.exe`，需要 `GH_TOKEN` 或 `GITHUB_TOKEN`。1.4.0 是用這個發布指令發出的。
 
 ## 架構
 

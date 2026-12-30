@@ -12,7 +12,11 @@
 
 Open 設定 and click 新增. Choose the web project folder. The app keeps the project and looks for `companyList` and a project config file (`multipage.project*` or `index*`). A blue mark means `companyList` was found. Only those projects can be selected on the image page.
 
+After a project is saved, expand it to set Node 版本. The field accepts a version such as `16` or `18.20.8`. The value is saved when you leave the field. An MCP client uses that saved version for a local test or a package step.
+
 On the same page, 透明度 changes how much of the desktop shows through the window. Terminal chooses `bash` or `wsl`. A project opened from a WSL path uses that distro's Git.
+
+This documentation pass opened 設定 on version 1.4.0. No project was saved, so the Node 版本 field was not on screen.
 
 ![Settings with no saved project, the opacity slider, and the terminal type](./docs/assets/settings.png)
 
@@ -46,7 +50,9 @@ Without a selected company, 切換 stays off. The screenshot below shows that em
 
 Git Diff shows the repo root, the current branch, and how many files are modified, staged, added, deleted, renamed, or in conflict. Open a changed image to compare the new file with the copy from Git. The card is a preview of size and dimensions. It does not commit.
 
-The same screenshot shows Git Diff with no project selected. A diff after a real image replace needs a company project, which was not supplied here.
+切換到主分支並 pull latest switches the selected project to `main` or `master` and pulls the latest commits. The working tree must be clean. If it is not clean, the switch stops and asks you to commit or discard the local changes. The button stays off until a project is selected.
+
+The screenshot shows Git Diff with no project selected, so the button is off. A real switch and a diff after an image replace need a project, which was not selected here.
 
 ### Use the terminal
 
@@ -66,9 +72,13 @@ The page shows the token and a Cursor `mcp.json` snippet. Copy those into the cl
 
 ![本機 MCP listening on the default URL](./docs/assets/mcp-enabled.png)
 
-An external agent connects to that URL with Streamable HTTP and the bearer token. During initialize, the server sends market image replacement instructions. The agent is told to collect the project name, company code, and folder of images to replace; to show every match check; to fix failed checks when a fix exists; and to replace only after every check passes. After replace, it asks in order whether to run a local test, package, and create a branch and upload it, and it runs a step only after the user agrees.
+An external agent connects to that URL with Streamable HTTP and the bearer token. During initialize, the server sends market image replacement instructions. Before any replacement, the agent is told to switch the project to the main branch and pull the latest commits. If that fails because the working tree is not clean, the agent tells you and helps you stash or discard the changes, then tries again. Replacement does not start until that update succeeds.
 
-The tools cover saved projects, company folders, image match and replace, and Git status. They take explicit paths. File dialogs stay in the window. After a tool changes projects, company config, image files, or Git, the window refreshes. Replacing images through those tools still needs a real company project.
+The agent then collects the project name, company code, and folder of images to replace; shows every match check; fixes failed checks when a fix exists; and replaces only after every check passes. After replace, it asks in order whether to run a local test, package, and create a branch and upload it, and it runs a step only after you agree.
+
+A local test or a package step uses the Node version saved in the project settings. The agent switches Node with `nvm`, or with `fnm` if `nvm` is missing that version. After a successful local test or package, it records the Node version only when the saved project Node version is empty. After packaging, it opens the output folder.
+
+The tools cover saved projects, company folders, image match and replace, Git status, switching to the main branch and pulling, and opening a file or folder. They take explicit paths. File dialogs stay in the window. After a tool changes projects, company config, image files, or Git, the window refreshes. Replacing images through those tools still needs a real company project.
 
 The snippet to paste looks like this, with the token copied from the page:
 
@@ -85,17 +95,15 @@ The snippet to paste looks like this, with the token copied from the page:
 }
 ```
 
-The latest Windows installer is 1.3.0. That build includes 本機 MCP.
-
 ## Getting started
 
-Download the Windows installer from the [latest release](https://github.com/ZiJson/changeImgGUI/releases/latest). The current file is [changeimggui-1.3.0-setup.exe](https://github.com/ZiJson/changeImgGUI/releases/download/v1.3.0/changeimggui-1.3.0-setup.exe).
+Download the Windows installer from the [latest release](https://github.com/ZiJson/changeImgGUI/releases/latest). The current file is [changeimggui-1.4.0-setup.exe](https://github.com/ZiJson/changeImgGUI/releases/download/v1.4.0/changeimggui-1.4.0-setup.exe).
 
 Run `setup.exe`. The installer adds a desktop shortcut named 盤口工具. Open the app from that shortcut. You do not start it from a terminal.
 
-This installer was not run in the session that captured the screenshots above. Those screenshots are from the same app, version 1.2.0, started from source after the local MCP server landed on `main`.
+This installer was not run in the session that captured the screenshots above. Those screenshots are from the same app, version 1.4.0, started from source.
 
-To change this app itself: `pnpm install`, then `pnpm dev`. `pnpm release:win` publishes a new `setup.exe` and needs `GH_TOKEN` or `GITHUB_TOKEN`. The release command was not run here.
+To change this app itself: `pnpm install`, then `pnpm dev`. `pnpm release:win` publishes a new `setup.exe` and needs `GH_TOKEN` or `GITHUB_TOKEN`. Version 1.4.0 was published with that release command.
 
 ## Architecture
 
