@@ -2,11 +2,26 @@ export interface AppSettings {
   projects: ProjectInfo[]
   terminal: TerminalConfig
   opacity: number
+  mcp: McpSettings
 }
 
 export const MIN_WINDOW_OPACITY = 0.45
 export const MAX_WINDOW_OPACITY = 1
 export const DEFAULT_WINDOW_OPACITY = 0.78
+
+export const DEFAULT_MCP_ENABLED = false
+export const DEFAULT_MCP_PORT = 17321
+export const MCP_BIND_HOST = '127.0.0.1'
+export const MCP_HTTP_PATH = '/mcp'
+
+export type McpSettings = {
+  enabled: boolean
+  port: number
+  token: string
+}
+
+export const getMcpUrl = (port: number = DEFAULT_MCP_PORT): string =>
+  `http://${MCP_BIND_HOST}:${port}${MCP_HTTP_PATH}`
 
 export type ProjectInfo = {
   name: string

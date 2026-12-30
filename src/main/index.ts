@@ -6,6 +6,8 @@ import { registerAllIpc } from './ipc/index.ipc'
 import { checkForUpdates, setupAutoUpdater } from './updater'
 import { registerTerminalIPC } from './ipc/terminal.ipc'
 import { initializeProjects } from './services/project.service'
+import { ensureMcpSettings } from './services/setting.service'
+import { isMcpServerRunning, startMcpServerIfEnabled, stopMcpServer } from './mcp'
 import { AppChannel } from '../shared/ipc'
 import { errorMessage } from './services/service-error'
 
@@ -103,6 +105,12 @@ app.whenReady().then(async () => {
   })
   registerAllIpc()
 
+  try {
+    await ensureMcpSettings()
+  } catch (error) {
+    console.error(errorMessage(error))
+  }
+
   protocol.registerFileProtocol(protocolName, (request, callback) => {
     try {
       const url = new URL(request.url)
@@ -128,6 +136,12 @@ app.whenReady().then(async () => {
   }
 
   createWindow()
+
+  try {
+    await startMcpServerIfEnabled()
+  } catch (error) {
+    console.error(errorMessage(error))
+  }
 
   // 等 App 啟動後再檢查更新，並把啟動時的初始化錯誤送進 error log
   setTimeout(() => {
@@ -158,6 +172,23 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
   }
+})
+
+let isClosingMcpServer = false
+
+app.on('before-quit', (event) => {
+  if (isClosingMcpServer || !isMcpServerRunning()) return
+
+  event.preventDefault()
+  isClosingMcpServer = true
+
+  void stopMcpServer()
+    .catch((error) => {
+      console.error(errorMessage(error))
+    })
+    .finally(() => {
+      app.quit()
+    })
 })
 
 // In this file you can include the rest of your app's specific main process
